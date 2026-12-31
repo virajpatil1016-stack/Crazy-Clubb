@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing role preference, gym binding, and language.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "activeGymId": { "type": "string" },
+        "preferredLang": { "type": "string", "enum": ["en", "mr"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "role", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "Gym": {
+      "title": "Gym",
+      "description": "Multi-tenant gym entity owned by a single gym owner account.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "gymCode": { "type": "string" },
+        "logoPreset": { "type": "string", "enum": ["crest", "crown", "custom"] },
+        "logoUri": { "type": "string" },
+        "planTier": { "type": "string", "enum": ["STARTER", "PRO", "PREMIUM"] },
+        "subscriptionStatus": { "type": "string", "enum": ["TRIAL", "ACTIVE", "EXPIRED", "INACTIVE"] },
+        "trialEndsEpochMs": { "type": "integer" },
+        "monthlyFeeInr": { "type": "integer" },
+        "activeMembersCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["ownerId", "name", "city", "gymCode", "planTier", "subscriptionStatus", "trialEndsEpochMs", "monthlyFeeInr", "createdAt", "updatedAt"]
+    },
+    "GymMember": {
+      "title": "GymMember",
+      "description": "Member record scoped strictly to a single gym tenant.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberUid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "feeAmountInr": { "type": "integer" },
+        "paidAmountInr": { "type": "integer" },
+        "dueAmountInr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRING", "EXPIRED", "FROZEN"] },
+        "expiryEpochMs": { "type": "integer" },
+        "joinEpochMs": { "type": "integer" },
+        "assignedTrainerId": { "type": "string" },
+        "assignedTrainerName": { "type": "string" },
+        "workoutSplit": { "type": "string" },
+        "qrToken": { "type": "string" },
+        "reminderSentCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "fullName", "phone", "planName", "feeAmountInr", "paidAmountInr", "dueAmountInr", "status", "expiryEpochMs", "joinEpochMs", "qrToken", "createdAt", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Subscription tier offered by a gym to its members.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "priceInr": { "type": "integer" },
+        "description": { "type": "string" },
+        "features": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "name", "durationDays", "priceInr", "active", "createdAt", "updatedAt"]
+    },
+    "Trainer": {
+      "title": "Trainer",
+      "description": "Fitness coach assigned to a gym.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "specialty": { "type": "string" },
+        "phone": { "type": "string" },
+        "shift": { "type": "string" },
+        "experienceYears": { "type": "integer" },
+        "activeClients": { "type": "integer" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "name", "specialty", "phone", "shift", "experienceYears", "activeClients", "rating", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Member fee payment record with receipt metadata.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberUid": { "type": "string" },
+        "memberName": { "type": "string" },
+        "planName": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["RAZORPAY", "UPI", "CASH", "CARD"] },
+        "status": { "type": "string", "enum": ["PAID", "PENDING", "FAILED"] },
+        "receiptNo": { "type": "string" },
+        "transactionRef": { "type": "string" },
+        "paidEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "memberId", "memberName", "planName", "amountInr", "paymentMethod", "status", "receiptNo", "paidEpochMs", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Member check-in record logged via QR code or manual entry.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberUid": { "type": "string" },
+        "memberName": { "type": "string" },
+        "checkInEpochMs": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "method": { "type": "string", "enum": ["QR", "MANUAL"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "memberId", "memberName", "checkInEpochMs", "dateKey", "method", "createdAt"]
+    },
+    "WorkoutDay": {
+      "title": "WorkoutDay",
+      "description": "Weekly workout schedule entry for gym members.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "dayName": { "type": "string" },
+        "focus": { "type": "string" },
+        "exercises": { "type": "string" },
+        "durationMins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "dayName", "focus", "exercises", "durationMins", "createdAt", "updatedAt"]
+    },
+    "GymNotification": {
+      "title": "GymNotification",
+      "description": "Expiry reminders, payment alerts, and gym announcements.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberId": { "type": "string" },
+        "memberUid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["EXPIRY", "PAYMENT", "WORKOUT", "SYSTEM"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "ownerId", "title", "message", "category", "read", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "SaaS support ticket submitted by gym owners to platform super-admin.",
+      "type": "object",
+      "properties": {
+        "gymId": { "type": "string" },
+        "gymName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "priority": { "type": "string", "enum": ["LOW", "NORMAL", "HIGH"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["gymId", "gymName", "ownerId", "subject", "message", "status", "priority", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile"
+    },
+    "/gyms/{gymId}": {
+      "schema": { "$ref": "#/entities/Gym" },
+      "description": "Tenant gym profile and SaaS subscription status"
+    },
+    "/gyms/{gymId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/GymMember" },
+      "description": "Isolated member roster per gym"
+    },
+    "/gyms/{gymId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Isolated membership plans per gym"
+    },
+    "/gyms/{gymId}/trainers/{trainerId}": {
+      "schema": { "$ref": "#/entities/Trainer" },
+      "description": "Isolated trainers per gym"
+    },
+    "/gyms/{gymId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Isolated fee payment ledger per gym"
+    },
+    "/gyms/{gymId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Isolated QR attendance logs per gym"
+    },
+    "/gyms/{gymId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutDay" },
+      "description": "Weekly workout schedule per gym"
+    },
+    "/gyms/{gymId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/GymNotification" },
+      "description": "Expiry reminders and announcements per gym"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Platform customer support tickets"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Crazy Club",
+  "description": "Luxury black & gold multi-gym management SaaS platform for Indian gym owners, members, and platform admins with QR attendance, fee tracking, PDF receipts, and Marathi & English support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
